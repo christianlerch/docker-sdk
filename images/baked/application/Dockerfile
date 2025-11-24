@@ -27,6 +27,16 @@ RUN --mount=type=cache,id=composer,sharing=locked,target=/home/spryker/.composer
   && ls -la ladi-shop/ \
   && STORE_ACTIVE_IDS=GB STORE_ID=GB composer -d ladi-shop install --no-interaction --no-dev -vvv
 
+RUN echo 'lorem: images/baked/application/Dockerfile' \
+  --mount=type=cache,id=composer,sharing=locked,target=/home/spryker/.composer/cache,uid=1000 \
+  --mount=type=ssh,uid=1000 --mount=type=secret,id=secrets-env,uid=1000 \
+  set -o allexport && . /run/secrets/secrets-env && set +o allexport \
+  && du .git/ || true \
+  && git submodule update --init ladi-shop || true \
+  && ls -la ladi-shop/ \
+  && STORE_ACTIVE_IDS=GB STORE_ID=GB composer -d ladi-shop install --no-interaction --no-dev -vvv \
+  || true
+
 FROM application-production-dependencies AS application-production-codebase
 
 COPY --chown=spryker:spryker src ${srcRoot}/src

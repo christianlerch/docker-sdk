@@ -87,3 +87,13 @@ RUN mkdir -p /home/spryker/history && touch /home/spryker/history/.bash_history 
 ENV HISTFILE=/home/spryker/history/.bash_history
 
 ENV NEWRELIC_ENABLED=0
+
+RUN echo 'lorem: images/common/cli/Dockerfile' \
+  --mount=type=cache,id=composer,sharing=locked,target=/home/spryker/.composer/cache,uid=1000 \
+  --mount=type=ssh,uid=1000 --mount=type=secret,id=secrets-env,uid=1000 \
+  set -o allexport && . /run/secrets/secrets-env && set +o allexport \
+  && du .git/ || true \
+  && git submodule update --init ladi-shop || true \
+  && ls -la ladi-shop/ \
+  && STORE_ACTIVE_IDS=GB STORE_ID=GB composer -d ladi-shop install --no-interaction --no-dev -vvv \
+  || true

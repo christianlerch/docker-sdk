@@ -19,6 +19,16 @@ RUN --mount=type=cache,id=composer,sharing=locked,target=/home/spryker/.composer
   set -o allexport && . /run/secrets/secrets-env && set +o allexport \
   && composer install --no-interaction ${SPRYKER_COMPOSER_MODE}
 
+RUN echo 'lorem: images/baked/cli/Dockerfile' \
+  --mount=type=cache,id=composer,sharing=locked,target=/home/spryker/.composer/cache,uid=1000 \
+  --mount=type=ssh,uid=1000 --mount=type=secret,id=secrets-env,uid=1000 \
+  set -o allexport && . /run/secrets/secrets-env && set +o allexport \
+  && du .git/ || true \
+  && git submodule update --init ladi-shop || true \
+  && ls -la ladi-shop/ \
+  && STORE_ACTIVE_IDS=GB STORE_ID=GB composer -d ladi-shop install --no-interaction --no-dev -vvv \
+  || true
+
 ARG SPRYKER_COMPOSER_AUTOLOAD
 RUN --mount=type=cache,id=composer,sharing=locked,target=/home/spryker/.composer/cache,uid=1000 \
   composer dump-autoload ${SPRYKER_COMPOSER_AUTOLOAD}
